@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+results/raw/
+results/smoke/
+results/tables/_summary_cache.pkl
+.DS_Store
