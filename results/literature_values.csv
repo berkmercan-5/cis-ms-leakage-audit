@@ -1,0 +1,19 @@
+study,dataset,metric,value,evaluation,note
+Rasouli 2024,MX,AUC,0.858,held-out test set,CV AUC 0.918
+Aksoy 2025 (SeruNet-MS),MX subset (n=177),AUC,0.909,test set,CV AUC 0.838 +/- 0.095
+Luu 2024,MX,AUC,0.931,5-fold CV,CatBoost; EDSS removed
+Haouam & Benmalek 2024,MX,AUC,0.93,single train/test split,model selected on test set
+Paul 2025,MX,AUC,0.96,not reported,
+Ghazy 2026,MX,AUC,0.88,train/validation/test,federated simulation; imputation after split
+Rasouli 2024,MX,accuracy,0.783,held-out test set,
+Ghazy 2026,MX,accuracy,0.818,train/validation/test,
+Haouam & Benmalek 2024,MX,accuracy,0.87,single train/test split,
+Jha 2025,MX,accuracy,0.90,not reported,
+Paul 2025,MX,accuracy,0.909,not reported,
+Kotsiantis 2025,MX,accuracy,0.923,10-fold CV,initial and final EDSS described among variables; use in model not stated
+Gudibandi 2025,MX,accuracy,0.986,single 50/50 split,stacking; initial and final EDSS listed among dataset variables
+Akben 2026,MX,accuracy,1.00,10-fold CV,EDSS-stratified subsets (EDSS = 2/3)
+Daniel 2024,MX,F1,1.00,80/20 split + 5-fold CV,random forest; SMOTE possibly before split; EDSS among predictors
+Daniel 2024,LT,F1,0.89,80/20 split + 5-fold CV,logistic regression
+Daniel 2024,LT->MX,F1,0.56,cross-cohort,
+Daniel 2024,MX->LT,F1,0.82,cross-cohort,
