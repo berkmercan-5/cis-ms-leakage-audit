@@ -1,0 +1,12 @@
+variable,mean |SHAP|,share,rank
+edss_initial,0.2532,0.482,1
+edss_final,0.177,0.337,2
+periventricular,0.047,0.089,3
+infratentorial,0.025,0.048,4
+ocb,0.0119,0.023,5
+age,0.0029,0.006,6
+female,0.0026,0.005,7
+spinal,0.002,0.004,8
+vep,0.002,0.004,9
+cortical_juxtacortical,0.0013,0.002,10
+baep,0.0002,0.0,11

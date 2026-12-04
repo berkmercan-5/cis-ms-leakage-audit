@@ -1,0 +1,17 @@
+condition,model,AUC primary,AUC S1,difference,abs diff < 0.03
+B1,LR,0.875,0.872,-0.003,True
+B1,RF,0.87,0.87,-0.0,True
+B1,XGBoost,0.875,0.871,-0.004,True
+B1,SVM,0.872,0.87,-0.002,True
+B2,LR,0.794,0.779,-0.015,True
+B2,RF,0.798,0.784,-0.014,True
+B2,XGBoost,0.792,0.783,-0.009,True
+B2,SVM,0.789,0.767,-0.022,True
+C1,LR,0.682,0.677,-0.005,True
+C1,RF,0.646,0.645,-0.001,True
+C1,XGBoost,0.623,0.614,-0.009,True
+C1,SVM,0.671,0.669,-0.002,True
+C2,LR,0.761,0.726,-0.034,False
+C2,RF,0.747,0.717,-0.03,False
+C2,XGBoost,0.75,0.726,-0.024,True
+C2,SVM,0.777,0.768,-0.009,True

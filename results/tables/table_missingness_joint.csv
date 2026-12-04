@@ -1,0 +1,5 @@
+cohort,indicators,n_variables,cv_auc_mean,cv_auc_sd
+MX,all variables,11,1.0,0.0
+MX,excluding flagged,9,0.638,0.059
+LT,all variables,17,0.513,0.088
+LT,excluding flagged,17,0.513,0.088

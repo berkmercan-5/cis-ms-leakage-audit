@@ -1,0 +1,3 @@
+model,Kendall W (MX),Kendall W (LT),Spearman rho MX vs LT
+RF,0.887,0.799,-0.52 (-0.52–-0.37)
+LR,0.93,0.737,-0.18 (-0.35–0.07)

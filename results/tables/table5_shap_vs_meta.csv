@@ -1,0 +1,19 @@
+model,variable,meta OR (95% CI),meta direction,MX rank,MX direction,MX agrees,MX top-3 freq,LT rank,LT direction,LT agrees,LT top-3 freq
+RF,age,1.60 (1.28–2.01),negative (younger = higher risk),7,1,no,0.0,5,-1,yes,0.24
+RF,female,1.07 (0.88–1.29),none (not significant),4,-1,n/a (no association),0.0,4,-1,n/a (no association),0.34
+RF,ocb,3.57 (2.72–4.67),positive,3,1,yes,1.0,1,1,yes,1.0
+RF,vep,,not comparable,6,1,not comparable,0.0,6,1,not comparable,0.04
+RF,baep,,not comparable,9,-1,not comparable,0.0,3,1,not comparable,0.58
+RF,periventricular,4.08 (2.99–5.57),positive,1,1,yes,1.0,8,1,yes,0.0
+RF,infratentorial,2.16 (1.10–4.26),positive,2,1,yes,1.0,9,1,yes,0.0
+RF,spinal,1.37 (1.05–1.79),positive,8,1,yes,0.0,2,1,yes,0.78
+RF,cortical_juxtacortical,,not comparable,5,1,not comparable,0.0,7,-1,not comparable,0.02
+LR,age,1.60 (1.28–2.01),negative (younger = higher risk),8,1,no,0.0,8,-1,yes,0.0
+LR,female,1.07 (0.88–1.29),none (not significant),4,-1,n/a (no association),0.0,3,-1,n/a (no association),0.5
+LR,ocb,3.57 (2.72–4.67),positive,3,1,yes,1.0,1,1,yes,1.0
+LR,vep,,not comparable,6,1,not comparable,0.0,5,1,not comparable,0.02
+LR,baep,,not comparable,9,-1,not comparable,0.0,4,1,not comparable,0.72
+LR,periventricular,4.08 (2.99–5.57),positive,1,1,yes,1.0,7,1,yes,0.0
+LR,infratentorial,2.16 (1.10–4.26),positive,2,1,yes,1.0,9,-1,no,0.0
+LR,spinal,1.37 (1.05–1.79),positive,7,1,yes,0.0,2,1,yes,0.76
+LR,cortical_juxtacortical,,not comparable,5,1,not comparable,0.0,6,1,not comparable,0.0
