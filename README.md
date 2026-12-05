@@ -6,8 +6,8 @@ Code for the paper:
 
 The code reproduces every table and figure in the paper from the two public datasets. It covers:
 
-- a leakage-free benchmark: four model families evaluated with 10 times repeated nested 5-fold cross-validation;
-- a leakage audit (conditions A1–A7), where practices found in published studies are added one at a time;
+- a leakage-controlled benchmark: four model families evaluated with 10 times repeated nested 5-fold cross-validation;
+- a leakage audit (conditions A1–A7), where practices found in published studies are added one at a time, with control conditions for SMOTE (A2c, A2r) and for model selection (A6g);
 - a screen for outcome-dependent missingness that runs before any model is fitted;
 - training on one cohort and testing on the other (C1, C2);
 - SHAP stability and agreement with a meta-analysis;
@@ -43,14 +43,16 @@ python run_all.py --list                                # list all conditions
 python run_all.py --smoke --models lr xgb --n-jobs 4    # quick test on synthetic data
 python run_all.py --all --n-jobs 8                      # all experiments on the real data
 python run_all.py --only B1 B2 C1 C2 --n-jobs 8         # a subset
+python run_all.py --revision --n-jobs 8                 # only the control conditions A2c, A2r, A6g
 python src/missingness_screen.py                        # missingness screen (seconds)
 python src/table1.py                                    # cohort characteristics
 python src/summarize.py results/raw                     # tables and figures
+python src/summarize_controls.py results/raw            # tables for A2c, A2r, A6g
 ```
 
 - `--n-jobs` is the number of CPU cores to use.
 - Every finished unit of work (one outer fold, one seed, one split) is saved under `results/raw/`. If a run stops, the same command resumes where it left off.
-- The full run took about five hours on a 12-core laptop.
+- The full run took about five hours on a 12-core laptop; the control conditions took about another hour and a half.
 
 ## Outputs
 
@@ -60,11 +62,15 @@ python src/summarize.py results/raw                     # tables and figures
 | --- | --- |
 | `table3_within_cohort.csv` | Table 3 |
 | `table2_leakage.csv` | Table 4 |
-| `table2b_single_splits.csv` | Table 5 |
+| `table2b_single_splits.csv`, `table2c_single_splits_a6g.csv` | Table 5 |
 | `table4_cross_cohort.csv` | Table 6 |
 | `table5_shap_vs_meta.csv` | Section 3.6 |
 | `table_missingness_screen.csv`, `table_missingness_joint.csv` | Section 3.2 |
 | `supp_s1_rule.csv`, `supp_s1_within.csv`, `supp_s1_cross.csv` | Supplementary Table S4 |
+| `supp_calibration_bootstrap.csv` | Supplementary Table S5 |
+| `supp_smote_decomposition.csv` | Supplementary Table S6 |
+| `supp_smote_metrics.csv` | Supplementary Table S7 |
+| `a6g_choices.csv` | Section 3.4 (model chosen by A6g on each split) |
 | `supp_model_comparisons.csv`, `supp_common_vs_full.csv`, `supp_shap_stability.csv`, `supp_shap_under_A1.csv` | Sections 3.3, 3.4, 3.6 |
 | `figure1_literature_vs_ours.png`, `figure2_roc_calibration.png`, `figure3_shap_summary.png` | Figures 1–3 |
 
@@ -77,7 +83,9 @@ The file names come from an earlier numbering and differ from the table numbers 
 All out-of-fold and cross-cohort predictions of the paper are archived separately on Zenodo (doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)) as two files:
 
 - `fold_level_predictions.csv.gz`: one row per patient per test fold or seed. Columns: `condition`, `model`, `repeat`, `fold` (nested CV) or `seed` (cross-cohort), `patient_row` (row of the cohort as returned by `src/data.py`), `y`, `score` (used for AUC; decision function for SVM), `proba` (used for calibration), `threshold`.
-- `single_split_aucs.csv`: test AUC of each of the 100 random splits in A5 and A6.
+- `single_split_aucs.csv`: test AUC of each of the 100 random splits in A5, A6 and A6g; for A6g also the inner cross-validation AUC of the chosen candidate.
+
+Version 1.1 of the archive adds the control conditions A2c, A2r and A6g; the rows of version 1.0 are unchanged.
 
 These files let anyone check the reported numbers without rerunning the models.
 
@@ -89,20 +97,26 @@ src/data.py             loading, recoding, feature sets
 src/pipeline.py         models, search spaces, imputation pipeline
 src/metrics.py          metrics, calibration, bootstrap, corrected t-tests
 src/runner.py           nested CV, cross-cohort and single-split engines with checkpoints
-src/experiments.py      condition definitions A1–A7, B1–B4, C1–C2, S1
+src/experiments.py      condition definitions A1–A7 (with controls A2c, A2r, A6g), B1–B4, C1–C2, S1
 src/missingness_screen.py  screen for outcome-dependent missingness
 src/summarize.py        tables and figures
+src/summarize_controls.py  tables for the control conditions
 src/table1.py           cohort characteristics
 src/smoke.py            synthetic data for testing the code
 run_all.py              entry point
 ```
 
+## Changes
+
+- 1.1.0 (December 2026): control conditions A2c, A2r and A6g, added after external review; `src/summarize_controls.py`; A6g band in Figure 1. Results of version 1.0.0 are unchanged.
+- 1.0.0 (December 2026): first release.
+
 ## Citation
 
 If you use this code, please cite the paper and the archived version of this repository (`CITATION.cff`). Please also cite the two datasets.
 
-- Code, version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
-- Fold-level predictions: doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)
+- Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
+- Fold-level predictions: see the Zenodo record doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360) and its newer versions
 
 ## Licence
 
