@@ -33,6 +33,16 @@ CONDITIONS = {
     # A4c (added 29.11.2026): clean counterpart of A4, same selection learned inside each training fold
     "A4c_MX": dict(kind="cv", cohort="MX", features=F_MX_FULL, models=ALL4, select_inside=10),
     "A4c_LT": dict(kind="cv", cohort="LT", features=F_LT_FULL, models=ALL4, select_inside=10),
+    # Control conditions added after external review (v1.1.0):
+    # A2c = SMOTE inside each training fold (correct use); A2r = SMOTE on the whole cohort, but folds over
+    # real patients only and testing on real patients only, so A2r - A2c isolates the leakage itself.
+    "A2c_MX": dict(kind="cv", cohort="MX", features=F_COMMON, models=ALL4, smote_inside=True),
+    "A2c_LT": dict(kind="cv", cohort="LT", features=F_COMMON, models=ALL4, smote_inside=True),
+    "A2r_MX": dict(kind="cv", cohort="MX", features=F_COMMON, models=ALL4, smote_extra=True),
+    "A2r_LT": dict(kind="cv", cohort="LT", features=F_COMMON, models=ALL4, smote_extra=True),
+    # A6g = one global choice among all 99 candidates by inner CV on the training part (pairs with A5)
+    "A6g_MX": dict(kind="split", cohort="MX", features=F_COMMON, models=ALL4, mode="A6g"),
+    "A6g_LT": dict(kind="split", cohort="LT", features=F_COMMON, models=ALL4, mode="A6g"),
     "A5_MX": dict(kind="split", cohort="MX", features=F_COMMON, models=ALL4, mode="A5"),
     "A5_LT": dict(kind="split", cohort="LT", features=F_COMMON, models=ALL4, mode="A5"),
     "A6_MX": dict(kind="split", cohort="MX", features=F_COMMON, models=ALL4, mode="A6"),
@@ -103,3 +113,15 @@ def prepare_cross(cond_name, data_loader=load):
 
 def as_frame(results):
     return pd.DataFrame(results)
+
+
+def synthetic_whole(cond_name, data_loader=load):
+    """A2r: synthetic patients made by SMOTE on the whole (imputed) cohort, as in A2."""
+    c = CONDITIONS[cond_name]
+    df = data_loader(c["cohort"])
+    features = list(c["features"])
+    X = df[features].to_numpy(dtype=float, copy=True)
+    y = df["y"].to_numpy(dtype=int, copy=True)
+    X_imp = _whole_data_imputed(X, features)
+    X_res, y_res = SMOTE(k_neighbors=5, random_state=SEED).fit_resample(X_imp, y)
+    return X_res[len(X):], y_res[len(X):]

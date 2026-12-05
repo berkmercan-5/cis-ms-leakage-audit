@@ -101,6 +101,14 @@ def all_metrics(y, score, proba, thr):
     }
 
 
+def boot_indices_unstratified(y, n_boot=2000, seed=2026):
+    """Plain patient-level bootstrap indices (prevalence varies between resamples)."""
+    rng = np.random.default_rng(seed)
+    n = len(y)
+    for _ in range(n_boot):
+        yield rng.integers(0, n, n)
+
+
 def boot_indices(y, n_boot=2000, seed=2026):
     """Stratified patient-level bootstrap indices."""
     rng = np.random.default_rng(seed)

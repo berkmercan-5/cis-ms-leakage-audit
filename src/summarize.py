@@ -366,7 +366,7 @@ def figure1(a_table, S, out):
             s = S[("B1", key)]
             ax.errorbar(s["auc"], y, xerr=[[s["auc"] - s["auc_lo"]], [s["auc_hi"] - s["auc"]]], fmt="o",
                         color="#1f6f43", capsize=3)
-            labels.append(f"Clean, nested CV ({m})")
+            labels.append(f"Reference pipeline, nested CV ({m})")
             y += 1
     for coh_key, lab in [("A5_MX", "Single 80/20 split, best model+settings picked on test")]:
         a5 = _pickles(Path(RAW_DIR) / coh_key) if RAW_DIR else []
@@ -378,9 +378,30 @@ def figure1(a_table, S, out):
             ax.plot(med, y, "o", color="#8a5a00")
             labels.append(f"{lab} (100 splits)")
             y += 1
+    a6g = _pickles(Path(RAW_DIR) / "A6g_MX") if RAW_DIR else []
+    if a6g:
+        v = np.array([q["auc"] for q in a6g])
+        p10, med, p90 = np.percentile(v, [10, 50, 90])
+        ax.plot([v.min(), v.max()], [y, y], "-", color="#6fae95", lw=1)
+        ax.plot([p10, p90], [y, y], "-", color="#6fae95", lw=5, solid_capstyle="butt")
+        ax.plot(med, y, "o", color="#2e6b52")
+        labels.append("Single 80/20 split, best model+settings picked by inner CV (100 splits)")
+        y += 1
+    a6 = _pickles(Path(RAW_DIR) / "A6_MX") if RAW_DIR else []
+    for m, key in [("LR", "lr"), ("XGBoost", "xgb")]:
+        if a6:
+            v = np.array([q[key] for q in a6])
+            p10, med, p90 = np.percentile(v, [10, 50, 90])
+            ax.plot([v.min(), v.max()], [y, y], "-", color="#7a9cc6", lw=1)
+            ax.plot([p10, p90], [y, y], "-", color="#7a9cc6", lw=5, solid_capstyle="butt")
+            ax.plot(med, y, "o", color="#2f5d8c")
+            labels.append(f"Single 80/20 split, tuned on training part ({m}, 100 splits)")
+            y += 1
+    pretty = {"A1": "A1 EDSS, whole-cohort mean", "A1b": "A1b EDSS, imputed in pipeline",
+              "A2_MX": "A2 SMOTE before splitting", "A3_MX": "A3 whole-cohort preprocessing"}
     for _, r in ours.iterrows():
         ax.errorbar(r._auc, y, xerr=[[max(r._auc - r._auc_lo, 0)], [max(r._auc_hi - r._auc, 0)]], fmt="o", color="#b5442b", capsize=3)
-        labels.append(f"{r.condition} leaky ({r.model})")
+        labels.append(f"{pretty.get(r.condition, r.condition)} ({r.model})")
         y += 1
     ax.set_yticks(range(len(labels)), labels)
     ax.invert_yaxis()
@@ -392,16 +413,42 @@ def figure1(a_table, S, out):
     plt.close(fig)
 
 
+GRID = np.linspace(0, 1, 2001)
+
+
+def _mean_roc(pairs):
+    """Vertical average of ROC curves on a common FPR grid. Because averaging is linear,
+    the area under the mean curve equals the mean of the individual AUCs (up to grid error)."""
+    tprs = []
+    for y, s in pairs:
+        fpr, tpr, _ = roc_curve(y, s, drop_intermediate=False)
+        t = np.interp(GRID, fpr, tpr)
+        t[0] = 0.0
+        tprs.append(t)
+    return np.mean(tprs, axis=0)
+
+
 def figure2(S, out, models=("lr", "xgb")):
     fig, axes = plt.subplots(2, 2, figsize=(9, 8))
+    raw = Path(RAW_DIR)
+    check = []
     for col, (within, cross, title) in enumerate([("B1", "C1", "Trained on MX"), ("B2", "C2", "Trained on LT")]):
         for m, ls in zip(models, ["-", "--"]):
             for cond, color, lab in [(within, "#1f6f43", "within"), (cross, "#b5442b", "cross-cohort")]:
                 if (cond, m) not in S:
                     continue
                 s = S[(cond, m)]
-                fpr, tpr, _ = roc_curve(s["y"], s["mean_score"])
-                axes[0, col].plot(fpr, tpr, ls, color=color, label=f"{NAMES[m]} {lab} (AUC {s['auc']:.3f})")
+                if cond == within:
+                    run = cv_runs(raw, cond, m)
+                    pairs = [(f["y"], f["score"]) for f in run["folds"]]
+                else:
+                    run = cross_runs(raw, cond, m)
+                    pairs = [(run["y"], run["score"][i]) for i in range(len(run["score"]))]
+                mean_tpr = _mean_roc(pairs)
+                area = float(np.trapezoid(mean_tpr, GRID))
+                check.append({"condition": cond, "model": NAMES[m], "AUC table": round(s["auc"], 4),
+                              "area under drawn curve": round(area, 4)})
+                axes[0, col].plot(GRID, mean_tpr, ls, color=color, label=f"{NAMES[m]} {lab} (AUC {s['auc']:.3f})")
                 q = pd.qcut(s["mean_proba"], 5, duplicates="drop")
                 g = pd.DataFrame({"p": s["mean_proba"], "y": s["y"], "q": q}).groupby("q", observed=True).mean()
                 axes[1, col].plot(g.p, g.y, ls + "o", color=color, label=f"{NAMES[m]} {lab}")
@@ -414,6 +461,34 @@ def figure2(S, out, models=("lr", "xgb")):
     fig.tight_layout()
     fig.savefig(out / "figure2_roc_calibration.png", dpi=300)
     plt.close(fig)
+    return pd.DataFrame(check)
+
+
+def calibration_bootstrap_sensitivity(S, n_boot=2000, seed=2026):
+    """Calibration CIs with the stratified bootstrap (primary) and a plain bootstrap (sensitivity)."""
+    raw = Path(RAW_DIR)
+    rows = []
+    for cond in ("B1", "B2", "B3", "B4", "C1", "C2"):
+        for m in ALL4:
+            if (cond, m) not in S:
+                continue
+            s = S[(cond, m)]
+            run = cv_runs(raw, cond, m) if cond.startswith("B") else cross_runs(raw, cond, m)
+            y, P = run["y"], run["proba"]
+            draws = []
+            for idx in M.boot_indices_unstratified(y, n_boot, seed):
+                if y[idx].min() == y[idx].max():
+                    continue
+                draws.append(np.nanmean([M._calib_fast(y[idx], P[r][idx]) for r in range(len(P))], axis=0))
+            draws = np.array(draws)
+            for j, k in enumerate(("cal_slope", "cal_intercept")):
+                lo, hi = np.nanpercentile(draws[:, j], [2.5, 97.5])
+                rows.append({"condition": cond, "model": NAMES[m], "metric": k.replace("cal_", "calibration "),
+                             "estimate": round(s[k], 3),
+                             "CI stratified (primary)": f"{s[k + '_lo']:.3f} to {s[k + '_hi']:.3f}",
+                             "CI plain bootstrap": f"{lo:.3f} to {hi:.3f}",
+                             "width ratio (plain/stratified)": round((hi - lo) / (s[k + '_hi'] - s[k + '_lo']), 2)})
+    return pd.DataFrame(rows)
 
 
 def figure3(prof, tree, out):
@@ -517,7 +592,8 @@ def main(raw=RES / "raw"):
         print("explained tree model:", tree)
     if len(t2):
         figure1(t2, S, out)
-    figure2(S, out)
+    figure2(S, out).to_csv(out / "supp_figure2_auc_check.csv", index=False)
+    calibration_bootstrap_sensitivity(S).to_csv(out / "supp_calibration_bootstrap.csv", index=False)
     print("written to", out)
 
 

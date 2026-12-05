@@ -76,7 +76,7 @@ def preprocessor(name, binary_mask):
     return steps
 
 
-def build(name, binary_mask, preprocess_inside=True, select_k=None):
+def build(name, binary_mask, preprocess_inside=True, select_k=None, smote_inside=False):
     steps = preprocessor(name, binary_mask) if preprocess_inside else []
     if select_k:  # A4c: mutual-information selection learned on the training part only
         from functools import partial
@@ -84,6 +84,11 @@ def build(name, binary_mask, preprocess_inside=True, select_k=None):
         sel = ("select", SelectKBest(partial(mutual_info_classif, random_state=SEED), k=select_k))
         pos = [n for n, _ in steps].index("scale") if any(n == "scale" for n, _ in steps) else len(steps)
         steps.insert(pos, sel)
+    if smote_inside:  # A2c: SMOTE learned on the training part only (imblearn pipeline resamples in fit only)
+        from imblearn.over_sampling import SMOTE
+        from imblearn.pipeline import Pipeline as ImbPipeline
+        return ImbPipeline(steps + [("smote", SMOTE(k_neighbors=5, random_state=SEED)),
+                                    ("clf", classifier(name))])
     return Pipeline(steps + [("clf", classifier(name))])
 
 

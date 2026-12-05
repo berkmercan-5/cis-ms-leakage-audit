@@ -1,7 +1,7 @@
 """Data loading and preparation.
 
 Only deterministic, row-wise recoding happens here. Anything that learns from
-data (imputation, scaling) lives inside the model pipeline (src/models.py).
+data (imputation, scaling) lives inside the model pipeline (src/pipeline.py).
 """
 from pathlib import Path
 
@@ -91,7 +91,7 @@ def load_lt() -> pd.DataFrame:
     d = pd.DataFrame(index=raw.index)
     d["y"] = raw["MS"].astype(int)
     d["age"] = raw["Age"]
-    d["female"] = 1.0 - raw["Sex"]  # confirmed: 1 = male (Deviation Log, 28 Nov 2026)
+    d["female"] = 1.0 - raw["Sex"]  # 1 = male; checked against Balnytė et al. 2022 (92 women)
     d["ocb"] = raw["OGB + in CSF"]
     d["vep"] = raw["VEP +"]
     d["baep"] = raw["BAEP +"]

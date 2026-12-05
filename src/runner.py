@@ -54,17 +54,20 @@ def _shap_values(fitted, X_train, X_test, model_name):
 
 
 def _outer_task(X, y, model_name, binary_mask, repeat, fold, train_idx, test_idx,
-                preprocess_inside, want_shap, out_path, select_k=None):
+                preprocess_inside, want_shap, out_path, select_k=None, smote_inside=False, extra=None):
     if out_path.exists():
         return _load(out_path)
     inner = StratifiedKFold(5, shuffle=True, random_state=repeat)
-    est = searcher(model_name, build(model_name, binary_mask, preprocess_inside, select_k), inner)
-    est.fit(X[train_idx], y[train_idx])
+    est = searcher(model_name, build(model_name, binary_mask, preprocess_inside, select_k, smote_inside), inner)
+    X_fit, y_fit = X[train_idx], y[train_idx]
+    if extra is not None:  # A2r: synthetic patients made from the whole cohort join every training fold
+        X_fit, y_fit = np.vstack([X_fit, extra[0]]), np.concatenate([y_fit, extra[1]])
+    est.fit(X_fit, y_fit)
     fitted = est.best_estimator_ if hasattr(est, "best_estimator_") else est
     sc, pr = scores(est, X[test_idx])
     res = {
         "repeat": repeat, "fold": fold, "test_idx": test_idx, "y": y[test_idx],
-        "score": sc, "proba": pr, "thr": float(y[train_idx].mean()),
+        "score": sc, "proba": pr, "thr": 0.5 if smote_inside else float(y_fit.mean()),
         "best_params": getattr(est, "best_params_", {}),
         "auc": roc_auc_score(y[test_idx], sc) if len(np.unique(y[test_idx])) > 1 else np.nan,
         "n_train": len(train_idx), "n_test": len(test_idx),
@@ -76,7 +79,8 @@ def _outer_task(X, y, model_name, binary_mask, repeat, fold, train_idx, test_idx
 
 
 def nested_cv(X, y, model_name, binary_mask, out_dir, n_repeats=10, n_outer=5,
-              preprocess_inside=True, want_shap=False, n_jobs=1, select_k=None):
+              preprocess_inside=True, want_shap=False, n_jobs=1, select_k=None, smote_inside=False,
+              extra=None):
     """Repeated nested CV: 10 repeats x 5 outer x 5 inner folds."""
     X, y = np.asarray(X, dtype=float), np.asarray(y).astype(int)
     tasks = []
@@ -86,7 +90,8 @@ def nested_cv(X, y, model_name, binary_mask, out_dir, n_repeats=10, n_outer=5,
             tasks.append((r, f, tr, te, Path(out_dir) / f"r{r}_f{f}.pkl"))
     return Parallel(n_jobs=n_jobs)(
         delayed(_outer_task)(X, y, model_name, binary_mask, r, f, tr, te,
-                             preprocess_inside, want_shap, p, select_k) for r, f, tr, te, p in tasks)
+                             preprocess_inside, want_shap, p, select_k, smote_inside, extra)
+        for r, f, tr, te, p in tasks)
 
 
 def _cross_task(Xtr, ytr, Xte, yte, model_name, binary_mask, seed, out_path):
@@ -129,6 +134,19 @@ def _single_split_task(X, y, models, binary_mask, seed, mode, out_path):
                 if auc > best["auc"]:
                     best = {"auc": auc, "model": m, "params": params}
         res.update(best)
+    elif mode == "A6g":
+        # One global choice among all candidates of all models, by inner-CV AUC on the training part
+        per = {}
+        for m in models:
+            inner = StratifiedKFold(5, shuffle=True, random_state=seed)
+            est = searcher(m, build(m, binary_mask), inner)
+            est.fit(X[tr], y[tr])
+            sc, _ = scores(est, X[te])
+            per[m] = {"inner_auc": float(est.best_score_), "test_auc": roc_auc_score(y[te], sc),
+                      "params": est.best_params_}
+        best = max(per, key=lambda k: per[k]["inner_auc"])
+        res.update({"auc": per[best]["test_auc"], "model": best, "params": per[best]["params"],
+                    "inner_auc": per[best]["inner_auc"], "per_model": per})
     else:
         for m in models:
             inner = StratifiedKFold(5, shuffle=True, random_state=seed)
