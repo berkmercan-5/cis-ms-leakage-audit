@@ -80,7 +80,7 @@ The file names come from an earlier numbering and differ from the table numbers 
 
 ## Fold-level predictions
 
-All out-of-fold and cross-cohort predictions of the paper are archived separately on Zenodo (doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)) as two files:
+All out-of-fold and cross-cohort predictions of the paper are archived separately on Zenodo (version 1.1, doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346)) as two files:
 
 - `fold_level_predictions.csv.gz`: one row per patient per test fold or seed. Columns: `condition`, `model`, `repeat`, `fold` (nested CV) or `seed` (cross-cohort), `patient_row` (row of the cohort as returned by `src/data.py`), `y`, `score` (used for AUC; decision function for SVM), `proba` (used for calibration), `threshold`.
 - `single_split_aucs.csv`: test AUC of each of the 100 random splits in A5, A6 and A6g; for A6g also the inner cross-validation AUC of the chosen candidate.
@@ -115,8 +115,8 @@ run_all.py              entry point
 
 If you use this code, please cite the paper and the archived version of this repository (`CITATION.cff`). Please also cite the two datasets.
 
-- Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
-- Fold-level predictions: see the Zenodo record doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360) and its newer versions
+- Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.1.0: doi:[10.5281/zenodo.24876327](https://doi.org/10.5281/zenodo.24876327); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
+- Fold-level predictions: version 1.1 doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346); version 1.0 doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)
 
 ## Licence
 
