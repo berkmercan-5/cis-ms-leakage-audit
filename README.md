@@ -118,7 +118,7 @@ run_all.py              entry point
 
 If you use this code, please cite the paper and the archived version of this repository (`CITATION.cff`). Please also cite the two datasets.
 
-- Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.1.0: doi:[10.5281/zenodo.24876327](https://doi.org/10.5281/zenodo.24876327); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
+- Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.2.0: doi:[10.5281/zenodo.24951118](https://doi.org/10.5281/zenodo.24951118); version 1.1.0: doi:[10.5281/zenodo.24876327](https://doi.org/10.5281/zenodo.24876327); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
 - Fold-level predictions: version 1.2 doi:[10.5281/zenodo.24951033](https://doi.org/10.5281/zenodo.24951033); version 1.1 doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346); version 1.0 doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)
 
 ## Licence
