@@ -11,7 +11,7 @@ The code reproduces every table and figure in the paper from the two public data
 - a screen for outcome-dependent missingness that runs before any model is fitted;
 - training on one cohort and testing on the other (C1, C2);
 - SHAP stability and agreement with a meta-analysis;
-- a sensitivity analysis without spinal cord lesions (S1).
+- sensitivity analyses without spinal cord lesions (S1) and without the harmonised cortical/juxtacortical lesion variable (S2).
 
 ## Data
 
@@ -44,6 +44,7 @@ python run_all.py --smoke --models lr xgb --n-jobs 4    # quick test on syntheti
 python run_all.py --all --n-jobs 8                      # all experiments on the real data
 python run_all.py --only B1 B2 C1 C2 --n-jobs 8         # a subset
 python run_all.py --revision --n-jobs 8                 # only the control conditions A2c, A2r, A6g
+python run_all.py --only S2_B1 S2_B2 S2_C1 S2_C2 --n-jobs 10   # only sensitivity analysis S2
 python src/missingness_screen.py                        # missingness screen (seconds)
 python src/table1.py                                    # cohort characteristics
 python src/summarize.py results/raw                     # tables and figures
@@ -52,7 +53,7 @@ python src/summarize_controls.py results/raw            # tables for A2c, A2r, A
 
 - `--n-jobs` is the number of CPU cores to use.
 - Every finished unit of work (one outer fold, one seed, one split) is saved under `results/raw/`. If a run stops, the same command resumes where it left off.
-- The full run took about five hours on a 12-core laptop; the control conditions took about another hour and a half.
+- The full run took about five hours on a 12-core laptop; the control conditions took about another hour and a half, and sensitivity analysis S2 about half an hour.
 
 ## Outputs
 
@@ -67,6 +68,7 @@ python src/summarize_controls.py results/raw            # tables for A2c, A2r, A
 | `table5_shap_vs_meta.csv` | Section 3.6 |
 | `table_missingness_screen.csv`, `table_missingness_joint.csv` | Section 3.2 |
 | `supp_s1_rule.csv`, `supp_s1_within.csv`, `supp_s1_cross.csv` | Supplementary Table S4 |
+| `supp_s2_rule.csv`, `supp_s2_within.csv`, `supp_s2_cross.csv` | Supplementary Table S9 |
 | `supp_calibration_bootstrap.csv` | Supplementary Table S5 |
 | `supp_smote_decomposition.csv` | Supplementary Table S6 |
 | `supp_smote_metrics.csv` | Supplementary Table S7 |
@@ -80,12 +82,12 @@ The file names come from an earlier numbering and differ from the table numbers 
 
 ## Fold-level predictions
 
-All out-of-fold and cross-cohort predictions of the paper are archived separately on Zenodo (version 1.1, doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346)) as two files:
+All out-of-fold and cross-cohort predictions of the paper are archived separately on Zenodo (version 1.2, doi:[10.5281/zenodo.24951033](https://doi.org/10.5281/zenodo.24951033)) as two files:
 
 - `fold_level_predictions.csv.gz`: one row per patient per test fold or seed. Columns: `condition`, `model`, `repeat`, `fold` (nested CV) or `seed` (cross-cohort), `patient_row` (row of the cohort as returned by `src/data.py`), `y`, `score` (used for AUC; decision function for SVM), `proba` (used for calibration), `threshold`.
 - `single_split_aucs.csv`: test AUC of each of the 100 random splits in A5, A6 and A6g; for A6g also the inner cross-validation AUC of the chosen candidate.
 
-Version 1.1 of the archive adds the control conditions A2c, A2r and A6g; the rows of version 1.0 are unchanged.
+Version 1.1 of the archive adds the control conditions A2c, A2r and A6g, and version 1.2 adds sensitivity analysis S2; the rows of earlier versions are unchanged.
 
 These files let anyone check the reported numbers without rerunning the models.
 
@@ -97,7 +99,7 @@ src/data.py             loading, recoding, feature sets
 src/pipeline.py         models, search spaces, imputation pipeline
 src/metrics.py          metrics, calibration, bootstrap, corrected t-tests
 src/runner.py           nested CV, cross-cohort and single-split engines with checkpoints
-src/experiments.py      condition definitions A1–A7 (with controls A2c, A2r, A6g), B1–B4, C1–C2, S1
+src/experiments.py      condition definitions A1–A7 (with controls A2c, A2r, A6g), B1–B4, C1–C2, S1, S2
 src/missingness_screen.py  screen for outcome-dependent missingness
 src/summarize.py        tables and figures
 src/summarize_controls.py  tables for the control conditions
@@ -108,6 +110,7 @@ run_all.py              entry point
 
 ## Changes
 
+- 1.2.0 (December 2026): sensitivity analysis S2 (B1, B2, C1 and C2 without the cortical/juxtacortical lesion variable), added after external review; S2 tables in `src/summarize.py`. Results of earlier versions are unchanged.
 - 1.1.0 (December 2026): control conditions A2c, A2r and A6g, added after external review; `src/summarize_controls.py`; A6g band in Figure 1. Results of version 1.0.0 are unchanged.
 - 1.0.0 (December 2026): first release.
 
@@ -116,7 +119,7 @@ run_all.py              entry point
 If you use this code, please cite the paper and the archived version of this repository (`CITATION.cff`). Please also cite the two datasets.
 
 - Code, all versions: doi:[10.5281/zenodo.24841339](https://doi.org/10.5281/zenodo.24841339) (resolves to the latest version); version 1.1.0: doi:[10.5281/zenodo.24876327](https://doi.org/10.5281/zenodo.24876327); version 1.0.0: doi:[10.5281/zenodo.24841340](https://doi.org/10.5281/zenodo.24841340)
-- Fold-level predictions: version 1.1 doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346); version 1.0 doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)
+- Fold-level predictions: version 1.2 doi:[10.5281/zenodo.24951033](https://doi.org/10.5281/zenodo.24951033); version 1.1 doi:[10.5281/zenodo.24876346](https://doi.org/10.5281/zenodo.24876346); version 1.0 doi:[10.5281/zenodo.24841360](https://doi.org/10.5281/zenodo.24841360)
 
 ## Licence
 

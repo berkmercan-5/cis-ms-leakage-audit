@@ -22,7 +22,8 @@ import runner  # noqa: E402
 ORDER = ["B1", "B2", "C1", "C2", "B3", "B4", "A1", "A1b", "A2_MX", "A2_LT", "A3_MX", "A3_LT",
          "A4_MX", "A4_LT", "A4c_MX", "A4c_LT", "A7", "A5_MX", "A5_LT", "A6_MX", "A6_LT",
          "S1_B1", "S1_B2", "S1_C1", "S1_C2",
-         "A2c_MX", "A2c_LT", "A2r_MX", "A2r_LT", "A6g_MX", "A6g_LT"]
+         "A2c_MX", "A2c_LT", "A2r_MX", "A2r_LT", "A6g_MX", "A6g_LT",
+         "S2_B1", "S2_B2", "S2_C1", "S2_C2"]
 REVISION = ["A2c_MX", "A2c_LT", "A2r_MX", "A2r_LT", "A6g_MX", "A6g_LT"]
 
 
