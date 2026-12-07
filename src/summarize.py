@@ -580,6 +580,20 @@ def main(raw=RES / "raw"):
                                 "AUC S1": round(S[(f"S1_{c}", m)]["auc"], 3), "difference": round(d, 3),
                                 "abs diff < 0.03": abs(d) < 0.03})
     pd.DataFrame(s1_diff).to_csv(out / "supp_s1_rule.csv", index=False)
+    # Sensitivity analysis S2 (v1.2.0): without the cortical/juxtacortical lesion variable
+    if all((c, "lr") in S for c in ("S2_B1", "S2_B2", "S2_C1", "S2_C2")):
+        metric_table([((c, m), S[(c, m)]) for c in ("S2_B1", "S2_B2") for m in MODELS if (c, m) in S]
+                     ).to_csv(out / "supp_s2_within.csv", index=False)
+        experiment_c(S, prefix="S2_").to_csv(out / "supp_s2_cross.csv", index=False)
+        s2_diff = []
+        for c in ("B1", "B2", "C1", "C2"):
+            for m in ALL4:
+                if (c, m) in S and (f"S2_{c}", m) in S:
+                    d = S[(f"S2_{c}", m)]["auc"] - S[(c, m)]["auc"]
+                    s2_diff.append({"condition": c, "model": NAMES[m], "AUC primary": round(S[(c, m)]["auc"], 3),
+                                    "AUC S2": round(S[(f"S2_{c}", m)]["auc"], 3), "difference": round(d, 3),
+                                    "abs diff < 0.03": abs(d) < 0.03})
+        pd.DataFrame(s2_diff).to_csv(out / "supp_s2_rule.csv", index=False)
 
     if ("B1", "rf") in S or ("B1", "xgb") in S:
         tree, prof, t5, stab, leak = experiment_d(raw, S)

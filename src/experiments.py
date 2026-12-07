@@ -1,4 +1,4 @@
-"""Condition definitions for Experiments A, B, C and S1."""
+"""Condition definitions for Experiments A, B, C and sensitivity analyses S1 and S2."""
 from functools import partial
 
 import numpy as np
@@ -12,6 +12,7 @@ from pipeline import SEED, preprocessor
 
 ALL4 = ["lr", "rf", "xgb", "svm"]
 F_COMMON_NO_SPINAL = [f for f in F_COMMON if f != "spinal"]
+F_COMMON_NO_CJ = [f for f in F_COMMON if f != "cortical_juxtacortical"]
 
 # kind: "cv" = nested CV; "cross" = cross-cohort; "split" = 100 single splits.
 CONDITIONS = {
@@ -56,6 +57,11 @@ CONDITIONS = {
     "S1_B2": dict(kind="cv", cohort="LT", features=F_COMMON_NO_SPINAL, models=["dummy"] + ALL4),
     "S1_C1": dict(kind="cross", train="MX", test="LT", features=F_COMMON_NO_SPINAL, models=["dummy"] + ALL4),
     "S1_C2": dict(kind="cross", train="LT", test="MX", features=F_COMMON_NO_SPINAL, models=["dummy"] + ALL4),
+    # Sensitivity analysis S2: without the harmonised cortical (MX) / juxtacortical (LT) lesion variable
+    "S2_B1": dict(kind="cv", cohort="MX", features=F_COMMON_NO_CJ, models=["dummy"] + ALL4),
+    "S2_B2": dict(kind="cv", cohort="LT", features=F_COMMON_NO_CJ, models=["dummy"] + ALL4),
+    "S2_C1": dict(kind="cross", train="MX", test="LT", features=F_COMMON_NO_CJ, models=["dummy"] + ALL4),
+    "S2_C2": dict(kind="cross", train="LT", test="MX", features=F_COMMON_NO_CJ, models=["dummy"] + ALL4),
 }
 
 
