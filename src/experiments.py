@@ -34,7 +34,7 @@ CONDITIONS = {
     # A4c (added 29.11.2026): clean counterpart of A4, same selection learned inside each training fold
     "A4c_MX": dict(kind="cv", cohort="MX", features=F_MX_FULL, models=ALL4, select_inside=10),
     "A4c_LT": dict(kind="cv", cohort="LT", features=F_LT_FULL, models=ALL4, select_inside=10),
-    # Control conditions added after external review (v1.1.0):
+    # Control conditions added post hoc (v1.1.0):
     # A2c = SMOTE inside each training fold (correct use); A2r = SMOTE on the whole cohort, but folds over
     # real patients only and testing on real patients only, so A2r - A2c isolates the leakage itself.
     "A2c_MX": dict(kind="cv", cohort="MX", features=F_COMMON, models=ALL4, smote_inside=True),
