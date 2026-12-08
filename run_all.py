@@ -56,7 +56,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", default=[])
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--revision", action="store_true", help="only the conditions added after review")
+    ap.add_argument("--revision", action="store_true", help="only the control conditions added post hoc")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--models", nargs="*", default=None)
     ap.add_argument("--n-jobs", type=int, default=1)

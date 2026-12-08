@@ -110,8 +110,8 @@ run_all.py              entry point
 
 ## Changes
 
-- 1.2.0 (December 2026): sensitivity analysis S2 (B1, B2, C1 and C2 without the cortical/juxtacortical lesion variable), added after external review; S2 tables in `src/summarize.py`. Results of earlier versions are unchanged.
-- 1.1.0 (December 2026): control conditions A2c, A2r and A6g, added after external review; `src/summarize_controls.py`; A6g band in Figure 1. Results of version 1.0.0 are unchanged.
+- 1.2.0 (December 2026): sensitivity analysis S2 (B1, B2, C1 and C2 without the cortical/juxtacortical lesion variable), added post hoc; S2 tables in `src/summarize.py`. Results of earlier versions are unchanged.
+- 1.1.0 (December 2026): control conditions A2c, A2r and A6g, added post hoc; `src/summarize_controls.py`; A6g band in Figure 1. Results of version 1.0.0 are unchanged.
 - 1.0.0 (December 2026): first release.
 
 ## Citation
