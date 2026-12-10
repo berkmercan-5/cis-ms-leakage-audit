@@ -1,0 +1,7 @@
+f1,accuracy,n_correct,n_test,auc,top_variable,top_importance,condition
+1.0,1.0,55,55,1.0,Final EDSS,0.349,All variables (published set-up)
+1.0,1.0,55,55,1.0,Initial EDSS,0.377,Final EDSS removed
+0.962,0.964,53,55,0.998,Final EDSS,0.368,Initial EDSS removed
+0.863,0.873,48,55,0.927,Initial Symptoms,0.137,Both EDSS removed
+1.0,1.0,55,55,1.0,EDSS recorded,0.651,EDSS scores replaced by a recorded/missing indicator
+1.0,1.0,55,55,1.0,EDSS recorded,1.0,Recorded/missing indicator alone
