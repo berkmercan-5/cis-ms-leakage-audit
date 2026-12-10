@@ -49,6 +49,9 @@ python src/missingness_screen.py                        # missingness screen (se
 python src/table1.py                                    # cohort characteristics
 python src/summarize.py results/raw                     # tables and figures
 python src/summarize_controls.py results/raw            # tables for A2c, A2r, A6g
+python reanalysis/single_splits_fixed.py                # A6f (about 2 minutes)
+python reanalysis/daniel_rerun.py                       # rerun of a published notebook (about 35 minutes; needs impyute==0.0.8)
+python reanalysis/supplementary_figures.py              # Supplementary Figures S1 and S2 (after daniel_rerun.py)
 ```
 
 - `--n-jobs` is the number of CPU cores to use.
@@ -75,6 +78,10 @@ python src/summarize_controls.py results/raw            # tables for A2c, A2r, A
 | `a6g_choices.csv` | Section 3.4 (model chosen by A6g on each split) |
 | `supp_model_comparisons.csv`, `supp_common_vs_full.csv`, `supp_shap_stability.csv`, `supp_shap_under_A1.csv` | Sections 3.3, 3.4, 3.6 |
 | `figure1_literature_vs_ours.png`, `figure2_roc_calibration.png`, `figure3_shap_summary.png` | Figures 1–3 |
+| `supp_daniel_rerun.csv` | Supplementary Table S10 |
+| `supp_a6f_single_splits.csv`, `supp_a6f_per_split.csv` | Supplementary Table S11, Section 3.4 |
+| `supp_figure_s1_timeline.png`, `supp_figure_s2_edss_imputed.png` | Supplementary Figures S1 and S2 |
+| `supp_a1b_imputed_edss.csv`, `supp_daniel_rerun_imputed.csv` | Section 4.1, Supplementary Figure S2 |
 
 The file names come from an earlier numbering and differ from the table numbers in the paper; the second column gives the mapping.
 
@@ -106,10 +113,12 @@ src/summarize_controls.py  tables for the control conditions
 src/table1.py           cohort characteristics
 src/smoke.py            synthetic data for testing the code
 run_all.py              entry point
+reanalysis/             analyses added after version 1.2.0: A6f, the rerun of a published notebook, Supplementary Figures S1-S2
 ```
 
 ## Changes
 
+- 1.3.0 (December 2026): `reanalysis/` with condition A6f (single splits with fixed settings), a rerun of the published Mexican random forest notebook of Daniel et al. (2024) with EDSS ablations and a recorded/missing indicator, and Supplementary Figures S1 and S2, all added post hoc. Results of earlier versions are unchanged.
 - 1.2.0 (December 2026): sensitivity analysis S2 (B1, B2, C1 and C2 without the cortical/juxtacortical lesion variable), added post hoc; S2 tables in `src/summarize.py`. Results of earlier versions are unchanged.
 - 1.1.0 (December 2026): control conditions A2c, A2r and A6g, added post hoc; `src/summarize_controls.py`; A6g band in Figure 1. Results of version 1.0.0 are unchanged.
 - 1.0.0 (December 2026): first release.
